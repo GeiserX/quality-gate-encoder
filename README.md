@@ -10,6 +10,7 @@
   <a href="https://github.com/GeiserX/quality-gate-encoder/blob/main/LICENSE"><img src="https://img.shields.io/github/license/GeiserX/quality-gate-encoder?style=flat-square" alt="License"></a>
   <a href="https://hub.docker.com/r/drumsergio/quality-gate-encoder"><img src="https://img.shields.io/docker/pulls/drumsergio/quality-gate-encoder?style=flat-square" alt="Docker pulls"></a>
   <a href="https://codecov.io/gh/GeiserX/quality-gate-encoder"><img src="https://img.shields.io/codecov/c/github/GeiserX/quality-gate-encoder?style=flat-square" alt="Coverage"></a>
+  <a href="https://owndata.club/projects/jellyfin/"><img src="https://owndata.club/assets/badge/member.svg" alt="Member of OwnDataClub"></a>
 </p>
 
 **quality-gate-encoder** watches a Jellyfin library and adds a 720p copy beside every film and episode, so phones and remote viewers direct play the copy instead of making the server transcode live for each stream. It runs as a Docker container on Linux, encodes on an Intel or NVIDIA GPU or in software, leaves the original file untouched, and Jellyfin lists the copy as a second version of the same title. The [Quality Gate](https://github.com/GeiserX/quality-gate) plugin is optional: it caps chosen users at the 720p copy and tells the encoder which titles to make first.
