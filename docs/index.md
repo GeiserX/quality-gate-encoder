@@ -97,9 +97,9 @@ The copy is named `<title> - 720p`, the pattern Jellyfin groups as versions of o
 - A security problem: follow the [security policy](https://github.com/GeiserX/quality-gate-encoder/blob/main/SECURITY.md), never a public issue.
 - Sending a fix: [Development](development.md). The plugin and the other Jellyfin tools: [Related projects](related.md).
 
-## Support this project
+## Useful tools & discounts
 
-See [Support this project](support.md) for hosting offers and ways to fund development.
+Need GPU time to encode a big library, or a server to run Jellyfin and the encoder? See [Tools & Discounts](tools.md).
 
 ## License
 
