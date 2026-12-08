@@ -59,18 +59,16 @@ docker run -d --name quality-gate-encoder --restart always \
 
 With the plugin: [One library, two qualities](https://github.com/GeiserX/quality-gate/blob/main/docs/one-library.md) and [Encode priority](https://github.com/GeiserX/quality-gate/blob/main/docs/encode-priority.md) on the Quality Gate side.
 
-## Support this project
+## Useful tools & discounts
 
-Some links below are referral links — using them supports this project at no extra cost to you.
+If you need GPU time to encode a big library or a server to run Jellyfin and the encoder, these tools pair well with quality-gate-encoder:
 
-- [Vast.ai](https://cloud.vast.ai/?ref_id=452772): NVIDIA GPUs by the hour to encode a large library with NVENC.
-- [Hostinger VPS](https://www.hostinger.com/vps-hosting?REFERRALCODE=ZETQINFOOMAB): up to 20% off your first 12+ month plan, for a Linux VPS to run Jellyfin and the encoder in software mode.
+- **[Vast.ai](https://cloud.vast.ai/?ref_id=452772)** — on-demand NVIDIA GPUs by the hour, to encode a large library with NVENC.
+- **[Hostinger VPS](https://www.hostinger.com/vps-hosting?REFERRALCODE=ZETQINFOOMAB)** — a Linux VPS to run Jellyfin and the encoder in software mode; **up to 20% off** your first 12+ month plan (code `ZETQINFOOMAB`).
+- **[CashPilot](https://github.com/GeiserX/CashPilot)** — another project by the same author: a self-hosted dashboard that puts idle homelab hardware to work.
+- More tools and discounts across GeiserX projects: **[geiserx.github.io/referrals](https://geiserx.github.io/referrals/)** and the docs page **[Tools & Discounts](https://geiserx.github.io/quality-gate-encoder/tools/)**.
 
-More offers are on [geiserx.github.io/referrals](https://geiserx.github.io/referrals/) and on the [support page](https://geiserx.github.io/quality-gate-encoder/support/).
-
-[CashPilot](https://github.com/GeiserX/CashPilot) is a self-hosted dashboard that runs passive-income apps on hardware you already have. What it earns depends on your country, ISP and hardware.
-
-A star on GitHub helps other people find the project. You can also back the work on [GitHub Sponsors](https://github.com/sponsors/geiserx) or [Buy Me a Coffee](https://www.buymeacoffee.com/geiser).
+<sub>Some links above may be affiliate links — if you use them, the author may earn a small commission at no extra cost to you, which helps keep this project maintained. Direct support: [GitHub Sponsors](https://github.com/sponsors/geiserx) · [Buy Me a Coffee](https://www.buymeacoffee.com/geiser).</sub>
 
 ## License
 
