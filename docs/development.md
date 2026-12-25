@@ -1,3 +1,8 @@
+---
+title: "Run quality-gate-encoder from source, test, and contribute"
+description: "Set up a Python virtualenv with FFmpeg, run pytest with coverage, and see how CI builds and tags linux/amd64 Docker releases."
+---
+
 # Development
 
 Contributions are welcome. Open an issue to discuss a change before a pull request.

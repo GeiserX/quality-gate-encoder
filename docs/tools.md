@@ -1,3 +1,8 @@
+---
+title: "Cloud GPUs, VPS hosting, and discounts for video encoding"
+description: "On-demand NVIDIA GPUs on Vast.ai for bulk NVENC encoding, Linux VPS hosting for Jellyfin, CashPilot, and ways to sponsor development."
+---
+
 # Useful tools & discounts
 
 Tools and discounts that pair well with quality-gate-encoder, from GPUs to encode a big library fast to a server that runs Jellyfin and the encoder. You do not need any of them to use quality-gate-encoder.

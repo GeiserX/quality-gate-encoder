@@ -1,3 +1,8 @@
+---
+title: "Cross-host manifest mode for remote Jellyfin symlinks"
+description: "Use SYMLINK_MANIFEST_TARGET and symlink-from-manifest.sh over CIFS or SMB when quality-gate-encoder and Jellyfin run on separate hosts."
+---
+
 # Cross-host manifest mode
 
 When the encoder and Jellyfin run on **different hosts** (e.g., encoder on a NAS, Jellyfin on another server connected via CIFS/SMB), real symlinks cannot be created over the network mount. The manifest mode solves this:
