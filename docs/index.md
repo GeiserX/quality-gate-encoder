@@ -1,4 +1,6 @@
 ---
+title: "Jellyfin 720p pre-encoder for Docker with NVENC and QSV"
+description: "Docker service that watches Jellyfin libraries and pre-encodes 720p HEVC, H.264, or AV1 copies using NVIDIA NVENC, Intel QSV, or software fallback."
 hide:
   - navigation
 ---

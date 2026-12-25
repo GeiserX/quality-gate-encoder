@@ -1,3 +1,8 @@
+---
+title: "Orphan cleanup guards, mount checks, and fast restarts"
+description: "Protect encoded libraries with source-count baselines, ratio guards, mount health checks, delete rate limits, and fast destination-side restarts."
+---
+
 # Safety and cleanup
 
 The encoder periodically removes orphaned encodes (files in `DEST_FOLDER` with no matching source) and stale version symlinks. Several safety rails prevent accidental mass deletion:

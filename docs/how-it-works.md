@@ -1,3 +1,8 @@
+---
+title: "How polling, GPU encoding, verification, and symlinks work"
+description: "Follow the encoding pipeline from polling NFS/CIFS trees and ffprobe checks to .tmp atomic renames, subtitle handling, and priority queuing."
+---
+
 # How it works
 
 ```

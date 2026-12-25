@@ -1,3 +1,8 @@
+---
+title: "Environment variables, codecs, presets, and priority lists"
+description: "Configure codecs, MP4 or MKV containers, LOW/MEDIUM/HIGH presets, audio tracks, DEST_MIN_FREE_GB, PRIORITY_FILE, polling, and FFmpeg log levels."
+---
+
 # Configuration
 
 All settings are controlled via environment variables.

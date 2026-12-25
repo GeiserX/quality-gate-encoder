@@ -1,3 +1,8 @@
+---
+title: "Companion Jellyfin and music pipeline tools by GeiserX"
+description: "Explore companion Jellyfin tools including Quality Gate, smart-covers, whisper-subs, and jellyfin-telegram-channel-sync, plus music pipeline tools."
+---
+
 # Related projects
 
 <p>

@@ -1,3 +1,8 @@
+---
+title: "Deploy quality-gate-encoder with Docker, NVENC, or QSV"
+description: "Run quality-gate-encoder via Docker Compose or CLI with Intel QSV, NVIDIA NVENC, GPU decode fallback, version symlinks, and upgrade steps."
+---
+
 # Getting started
 
 ## Docker Compose

@@ -1,3 +1,8 @@
+---
+title: "Check 720p encoding coverage with compare_encodes.py"
+description: "Run compare_encodes.py locally or inside Docker to report matched, missing, orphaned, and skipped 720p encodes in text, JSON, or CSV format."
+---
+
 # Utilities
 
 ## compare_encodes.py
