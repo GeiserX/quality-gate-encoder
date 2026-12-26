@@ -21,7 +21,7 @@ services:
       ENABLE_HW_ACCEL: "true"
       HW_ENCODING_TYPE: "intel"   # nvidia | intel
       ENCODING_QUALITY: "LOW"     # LOW | MEDIUM | HIGH
-      ENCODING_CODEC: "hevc"      # hevc | av1
+      ENCODING_CODEC: "hevc"      # hevc | h264 | av1
       POLL_INTERVAL: "60"         # seconds between scans of the source tree
       SYMLINK_TARGET_PREFIX: "/path/to/destination"  # the destination as Jellyfin sees it; needed for the Version menu
     restart: always

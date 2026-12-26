@@ -29,7 +29,7 @@ Key design decisions:
 - **Polling observer** (`watchdog.PollingObserver`) instead of inotify, ensuring compatibility with NFS, CIFS, and other network filesystems.
 - **Temp-file workflow** -- encodes to a `.tmp` file first and atomically renames on success, preventing Jellyfin from indexing incomplete files.
 - **File-growth detection** -- before deleting stale `.tmp` files, the cleanup routine checks whether the file is still being written by another instance.
-- **ProcessPoolExecutor behind a priority queue** -- one worker for hardware encoding (GPU is the bottleneck), multiple workers for software encoding (CPU-bound). Files wait in the encoder's own queue, and a dispatcher thread hands the executor the next one by [priority](configuration.md#priority-list) whenever a worker frees up, so the executor never holds more than it can run.
+- **ProcessPoolExecutor behind a priority queue** -- one worker by default for hardware encoding (configurable via `MAX_HW_WORKERS`), one per CPU core for software encoding (CPU-bound). Files wait in the encoder's own queue, and a dispatcher thread hands the executor the next one by [priority](configuration.md#priority-list) whenever a worker frees up, so the executor never holds more than it can run.
 - **Container-agnostic output lookup** -- an encode is located by filename stem across every container the tool writes, so changing codec or container never re-encodes a library that is already done.
 
 ## Polling interval
