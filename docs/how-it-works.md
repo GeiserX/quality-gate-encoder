@@ -48,6 +48,11 @@ wait never decides throughput. A value that is not a number, not above zero, or 
 86400 logs a warning and falls back to 60. The startup `Config:` line prints the value in
 use.
 
+The encoder checks once a minute that the watcher and its polling thread are running.
+If either stops, the encoder logs a warning and restarts the watcher. It then scans the
+source again to queue videos that arrived during the outage. If the share is still
+unavailable, the encoder retries every minute and skips scheduled cleanup until recovery.
+
 The watcher matches files by inode, so a rename inside the source tree arrives as a move: a
 download finishing its rename from `.part` or `.!qB` into `.mkv`, a folder renamed by hand,
 or a file renamed by hand is handled within one poll. A finished encode follows its source:

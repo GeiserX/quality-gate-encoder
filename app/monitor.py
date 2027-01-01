@@ -368,10 +368,7 @@ _delete_event_times = []
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 
-# Longest accepted POLL_INTERVAL.  The observer waits the interval before
-# every snapshot, so anything longer is indistinguishable from not watching:
-# a day between scans already means the periodic full rescan is what finds new
-# files, not the watcher.
+# Limit the wait between snapshots so a typo cannot put the watcher to sleep for days.
 MAX_POLL_INTERVAL = 86400.0
 
 
@@ -1426,9 +1423,9 @@ def delete_encoded_video(source_path):
     delete_version_symlink(source_path)
 
 
-def scan_source_directory():
+def scan_source_directory(onerror=None):
     files = []
-    for root, _, filenames in os.walk(SOURCE_FOLDER):
+    for root, _, filenames in os.walk(SOURCE_FOLDER, onerror=onerror):
         for file in filenames:
             if is_video_file(file):
                 files.append(os.path.join(root, file))
@@ -1968,6 +1965,67 @@ def start_monitoring():
     return observer
 
 
+def _check_rescan_error(error):
+    # A vanished or unreadable subfolder need not block the rest of the library.
+    # A lost root or an I/O failure would silently leave a gap in the new baseline.
+    if (error.filename != SOURCE_FOLDER
+            and isinstance(error, (FileNotFoundError, NotADirectoryError, PermissionError))):
+        return
+    raise error
+
+
+def ensure_monitoring(observer):
+    """Replace a stopped watcher and catch up on files in its new baseline."""
+    if observer is not None:
+        # Watchdog can stop the polling emitter while its dispatcher stays alive.
+        if observer.is_alive() and any(emitter.is_alive() for emitter in observer.emitters):
+            return observer
+        logging.warning('Source watcher stopped. Restarting and rescanning the source.')
+        observer.stop()
+        observer.join()
+        observer = None
+
+    try:
+        # Start first so changes during the scan reach the normal event handler.
+        observer = start_monitoring()
+        files = scan_source_directory(onerror=_check_rescan_error)
+    except OSError as error:
+        if observer is not None:
+            observer.stop()
+            observer.join()
+        logging.warning('Source watcher recovery failed (%s). Retrying in one minute.', error)
+        return None
+
+    for path in files:
+        submit_encoding_task(path)
+    logging.info('Source watcher recovered. Rescan complete (videos=%d).', len(files))
+    return observer
+
+
+def monitor_until_stopped(observer):
+    last_cleanup = time.time()
+    cleanup_interval_seconds = CLEANUP_INTERVAL_HOURS * 3600
+
+    try:
+        while True:
+            time.sleep(60)  # Check every minute
+            observer = ensure_monitoring(observer)
+            if observer is None:
+                continue
+            # Periodic cleanup to catch orphaned files
+            if time.time() - last_cleanup > cleanup_interval_seconds:
+                logging.info('Running periodic cleanup...')
+                cleanup_destination()
+                cleanup_orphaned_symlinks()
+                last_cleanup = time.time()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        if observer is not None:
+            observer.stop()
+            observer.join()
+
+
 if __name__ == "__main__":
     freeze_support()
     manager = Manager()
@@ -1995,19 +2053,5 @@ if __name__ == "__main__":
     # so the first picks must see every file, not just the first few the walk found.
     encode_queue.start()
 
-    last_cleanup = time.time()
-    cleanup_interval_seconds = CLEANUP_INTERVAL_HOURS * 3600
-
-    try:
-        while True:
-            time.sleep(60)  # Check every minute
-            # Periodic cleanup to catch orphaned files
-            if time.time() - last_cleanup > cleanup_interval_seconds:
-                logging.info('Running periodic cleanup...')
-                cleanup_destination()
-                cleanup_orphaned_symlinks()
-                last_cleanup = time.time()
-    except KeyboardInterrupt:
-        observer.stop()
-    observer.join()
+    monitor_until_stopped(observer)
     executor.shutdown(wait=True)

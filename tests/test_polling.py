@@ -12,6 +12,7 @@ import subprocess
 import sys
 import threading
 import time
+from unittest.mock import Mock
 
 import pytest
 from watchdog.events import DirMovedEvent, FileMovedEvent
@@ -273,3 +274,105 @@ def test_start_monitoring_logs_the_move_notice_on_an_old_name_image(tree, monkey
     finally:
         observer.stop()
         observer.join(timeout=10)
+
+
+def test_stopped_emitter_recovers_missed_and_future_videos(tree, submitted, monkeypatch, caplog):
+    src, _ = tree
+    monkeypatch.setattr(monitor, 'POLL_INTERVAL', 0.05)
+    observer = monitor.start_monitoring()
+    try:
+        (emitter,) = observer.emitters
+        src.rmdir()
+        emitter.join(timeout=5)
+        assert not emitter.is_alive()
+        assert observer.is_alive()  # The dispatcher alone cannot detect new videos.
+
+        stopped = observer
+        observer = monitor.ensure_monitoring(observer)
+        assert observer is None
+        assert not stopped.is_alive()
+        assert 'Source watcher stopped' in caplog.text
+        assert 'Retrying in one minute' in caplog.text
+
+        missed = src / 'films' / 'Missed.mkv'
+        _write(missed)
+        _write(missed.with_suffix('.srt'))
+        with caplog.at_level(logging.INFO):
+            observer = monitor.ensure_monitoring(observer)
+        assert 'Source watcher recovered' in caplog.text
+        assert submitted == [str(missed)]
+
+        # A healthy tick must not queue the entire library again.
+        assert monitor.ensure_monitoring(observer) is observer
+        assert submitted == [str(missed)]
+        later = src / 'Later.mkv'
+        _write(later)
+        assert _wait_for(lambda: submitted == [str(missed), str(later)])
+    finally:
+        if observer is not None:
+            observer.stop()
+            observer.join(timeout=5)
+
+
+def test_interrupted_recovery_scan_retries_instead_of_losing_the_baseline(tree, submitted, monkeypatch):
+    src, _ = tree
+    missed = src / 'Missed.mkv'
+    _write(missed)
+    started = []
+    start = monitor.start_monitoring
+
+    def record_start():
+        started.append(start())
+        return started[-1]
+
+    def interrupted_walk(root, onerror):
+        onerror(OSError('source read failed'))
+
+    with monkeypatch.context() as patch:
+        patch.setattr(monitor, 'start_monitoring', record_start)
+        patch.setattr(os, 'walk', interrupted_walk)
+        assert monitor.ensure_monitoring(None) is None
+    assert not started[0].is_alive()
+    assert submitted == []
+
+    observer = monitor.ensure_monitoring(None)
+    try:
+        assert submitted == [str(missed)]
+    finally:
+        observer.stop()
+        observer.join(timeout=5)
+
+
+def test_recovery_tolerates_an_inaccessible_child_but_not_the_root(tree):
+    src, _ = tree
+    monitor._check_rescan_error(PermissionError(13, 'denied', str(src / 'private')))
+    with pytest.raises(PermissionError):
+        monitor._check_rescan_error(PermissionError(13, 'denied', str(src)))
+
+
+def test_monitor_loop_skips_cleanup_until_polling_recovers(tree, monkeypatch, submitted):
+    src, _ = tree
+    observer = monitor.start_monitoring()
+    observer.stop()
+    observer.join(timeout=5)
+    src.rmdir()
+    clock = Mock()
+    clock.time.side_effect = [0, 60, 60]
+    monkeypatch.setattr(monitor, 'time', clock)
+    monkeypatch.setattr(monitor, 'CLEANUP_INTERVAL_HOURS', 0)
+    cleanup = Mock()
+    monkeypatch.setattr(monitor, 'cleanup_destination', cleanup)
+    monkeypatch.setattr(monitor, 'cleanup_orphaned_symlinks', Mock())
+
+    def tick(seconds):
+        assert seconds == 60
+        if clock.sleep.call_count == 2:
+            cleanup.assert_not_called()
+            _write(src / 'Back.mkv')
+        elif clock.sleep.call_count == 3:
+            raise KeyboardInterrupt
+
+    clock.sleep.side_effect = tick
+    monitor.monitor_until_stopped(observer)
+    assert submitted == [str(src / 'Back.mkv')]
+    cleanup.assert_called_once_with()
